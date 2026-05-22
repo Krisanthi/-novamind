@@ -1,0 +1,20 @@
+# NovaMind — Python Dependencies
+# Pin versions for reproducible builds
+
+rclpy>=0.0.0
+groq==0.11.0
+openai-whisper==20231117
+ultralytics==8.2.0
+faiss-cpu==1.8.0
+sentence-transformers==3.0.0
+redis==5.0.0
+streamlit==1.38.0
+plotly==5.22.0
+pandas==2.2.0
+shapely==2.0.4
+nav2-simple-commander>=1.0.0
+pydantic==2.8.0
+pytest==8.2.0
+numpy==1.26.4
+sounddevice==0.4.7
+scipy==1.13.0

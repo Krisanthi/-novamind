@@ -1,0 +1,11 @@
+# NovaMind — GetState.srv
+# Service to query the current robot state from the State Manager node.
+
+# ── Request ──────────────────────────────────────────────────────────────────
+# When true, the response includes the full obstacle_list from perception.
+# When false, obstacle_list is returned empty to reduce bandwidth.
+bool include_obstacles
+---
+# ── Response ─────────────────────────────────────────────────────────────────
+novamind/RobotState state
+bool success

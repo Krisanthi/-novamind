@@ -1,0 +1,98 @@
+# =============================================================================
+# NovaMind Safety Zones Configuration
+# =============================================================================
+# Defines restricted areas, speed limits, and safety margins for autonomous
+# indoor navigation of the Unitree Go2. All coordinates are in the map frame
+# (metres). Polygons are specified as ordered vertex lists (counter-clockwise).
+# =============================================================================
+
+# ── Global Safety Limits ──────────────────────────────────────────────────────
+safety:
+  max_velocity: 0.5               # m/s – absolute cap on linear speed
+  max_angular_velocity: 1.0       # rad/s – absolute cap on rotational speed
+  min_obstacle_distance: 0.3      # m – minimum clearance from any obstacle
+  safety_margin: 0.2              # m – additional buffer around robot footprint
+  emergency_stop_decel: 5.0       # m/s² – deceleration for e-stop events
+
+# ── No-Go Zones ──────────────────────────────────────────────────────────────
+# Each zone is a closed polygon. The robot must never enter these regions.
+# Vertices are [x, y] pairs in map-frame metres, listed counter-clockwise.
+no_go_zones:
+  - name: "server_room"
+    description: "High-value server rack area — no robot access permitted."
+    priority: 1                   # 1 = highest (hard block)
+    polygon:
+      - [5.0, 10.0]
+      - [8.0, 10.0]
+      - [8.0, 13.0]
+      - [5.0, 13.0]
+    buffer_distance: 0.3          # m – extra clearance around the polygon
+
+  - name: "glass_cabinet"
+    description: "Fragile glass display cabinet — collision would cause breakage."
+    priority: 1
+    polygon:
+      - [12.0, 3.0]
+      - [14.0, 3.0]
+      - [14.0, 4.5]
+      - [12.0, 4.5]
+    buffer_distance: 0.4
+
+  - name: "emergency_exit"
+    description: "Fire-code emergency exit — must remain unobstructed at all times."
+    priority: 1
+    polygon:
+      - [0.0, 18.0]
+      - [2.0, 18.0]
+      - [2.0, 20.0]
+      - [0.0, 20.0]
+    buffer_distance: 0.5
+
+# ── Speed-Restricted Zones ────────────────────────────────────────────────────
+# The robot may traverse these areas but must reduce speed.
+speed_zones:
+  - name: "hallway_intersection"
+    description: "Busy hallway crossing — reduce speed for pedestrian safety."
+    max_velocity: 0.2
+    max_angular_velocity: 0.5
+    polygon:
+      - [9.0, 7.0]
+      - [11.0, 7.0]
+      - [11.0, 9.0]
+      - [9.0, 9.0]
+
+  - name: "reception_area"
+    description: "Front desk / reception — high foot traffic expected."
+    max_velocity: 0.15
+    max_angular_velocity: 0.4
+    polygon:
+      - [0.0, 0.0]
+      - [4.0, 0.0]
+      - [4.0, 3.0]
+      - [0.0, 3.0]
+
+# ── Charging Dock Zone ────────────────────────────────────────────────────────
+# Defines the docking station location and approach parameters.
+charging_dock:
+  name: "home_dock"
+  description: "Primary charging station for the Go2."
+  location:
+    x: 1.0
+    y: 1.0
+    yaw: 0.0                     # rad – heading when docked
+  radius: 0.5                    # m – keep-clear radius around the dock
+  approach_velocity: 0.1         # m/s – final approach speed
+  approach_distance: 1.0         # m – start slow approach at this range
+  alignment_tolerance: 0.05      # m – lateral tolerance for docking
+
+# ── Geofence (Operating Boundary) ────────────────────────────────────────────
+# Outer boundary polygon the robot must stay within.
+geofence:
+  enabled: true
+  description: "Outer perimeter of the operating floor."
+  polygon:
+    - [0.0, 0.0]
+    - [20.0, 0.0]
+    - [20.0, 22.0]
+    - [0.0, 22.0]
+  action_on_breach: "stop_and_return"   # stop_and_return | stop | warn

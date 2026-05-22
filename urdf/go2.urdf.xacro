@@ -1,0 +1,763 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="go2">
+
+  <!-- ================================================================== -->
+  <!-- Material Definitions                                                -->
+  <!-- ================================================================== -->
+  <material name="dark_gray">
+    <color rgba="0.2 0.2 0.2 1.0"/>
+  </material>
+  <material name="unitree_orange">
+    <color rgba="1.0 0.55 0.0 1.0"/>
+  </material>
+  <material name="black">
+    <color rgba="0.05 0.05 0.05 1.0"/>
+  </material>
+  <material name="light_gray">
+    <color rgba="0.7 0.7 0.7 1.0"/>
+  </material>
+
+  <!-- ================================================================== -->
+  <!-- Inertia Macros                                                      -->
+  <!-- ================================================================== -->
+  <xacro:macro name="box_inertia" params="mass x y z">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${(1.0/12.0)*mass*(y*y+z*z)}"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="${(1.0/12.0)*mass*(x*x+z*z)}"
+               iyz="0.0"
+               izz="${(1.0/12.0)*mass*(x*x+y*y)}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="cylinder_inertia" params="mass r l">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${(1.0/12.0)*mass*(3*r*r+l*l)}"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="${(1.0/12.0)*mass*(3*r*r+l*l)}"
+               iyz="0.0"
+               izz="${(1.0/2.0)*mass*r*r}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertia" params="mass r">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${(2.0/5.0)*mass*r*r}"
+               ixy="0.0"
+               ixz="0.0"
+               iyy="${(2.0/5.0)*mass*r*r}"
+               iyz="0.0"
+               izz="${(2.0/5.0)*mass*r*r}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ================================================================== -->
+  <!-- Base Link                                                           -->
+  <!-- ================================================================== -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.6 0.3 0.1"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="dark_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.6 0.3 0.1"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </collision>
+    <xacro:box_inertia mass="15.0" x="0.6" y="0.3" z="0.1"/>
+  </link>
+
+  <gazebo reference="base_link">
+    <material>
+      <ambient>0.2 0.2 0.2 1.0</ambient>
+      <diffuse>0.2 0.2 0.2 1.0</diffuse>
+      <specular>0.3 0.3 0.3 1.0</specular>
+    </material>
+  </gazebo>
+
+  <!-- ================================================================== -->
+  <!-- Body Link (fixed to base)                                           -->
+  <!-- ================================================================== -->
+  <link name="body_link">
+    <visual>
+      <geometry>
+        <box size="0.58 0.28 0.08"/>
+      </geometry>
+      <origin xyz="0 0 0.005" rpy="0 0 0"/>
+      <material name="dark_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.58 0.28 0.08"/>
+      </geometry>
+      <origin xyz="0 0 0.005" rpy="0 0 0"/>
+    </collision>
+    <xacro:box_inertia mass="0.5" x="0.58" y="0.28" z="0.08"/>
+  </link>
+
+  <joint name="body_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="body_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="body_link">
+    <material>
+      <ambient>0.2 0.2 0.2 1.0</ambient>
+      <diffuse>0.2 0.2 0.2 1.0</diffuse>
+      <specular>0.3 0.3 0.3 1.0</specular>
+    </material>
+  </gazebo>
+
+  <!-- ================================================================== -->
+  <!-- Orange Accent Strips                                                -->
+  <!-- ================================================================== -->
+  <link name="accent_strip_left">
+    <visual>
+      <geometry>
+        <box size="0.5 0.005 0.02"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="unitree_orange"/>
+    </visual>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="accent_strip_left_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="accent_strip_left"/>
+    <origin xyz="0 0.148 0.04" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="accent_strip_left">
+    <material>
+      <ambient>1.0 0.55 0.0 1.0</ambient>
+      <diffuse>1.0 0.55 0.0 1.0</diffuse>
+      <specular>0.8 0.5 0.0 1.0</specular>
+    </material>
+  </gazebo>
+
+  <link name="accent_strip_right">
+    <visual>
+      <geometry>
+        <box size="0.5 0.005 0.02"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="unitree_orange"/>
+    </visual>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="accent_strip_right_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="accent_strip_right"/>
+    <origin xyz="0 -0.148 0.04" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="accent_strip_right">
+    <material>
+      <ambient>1.0 0.55 0.0 1.0</ambient>
+      <diffuse>1.0 0.55 0.0 1.0</diffuse>
+      <specular>0.8 0.5 0.0 1.0</specular>
+    </material>
+  </gazebo>
+
+  <!-- ================================================================== -->
+  <!-- Leg Macro                                                           -->
+  <!-- ================================================================== -->
+  <xacro:macro name="go2_leg" params="prefix x_offset y_offset y_sign">
+
+    <!-- Hip Joint -->
+    <joint name="${prefix}_hip_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="${prefix}_hip_link"/>
+      <origin xyz="${x_offset} ${y_offset} 0" rpy="0 0 0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="-0.8" upper="0.8" effort="33.5" velocity="21.0"/>
+      <dynamics damping="0.5" friction="0.1"/>
+    </joint>
+
+    <link name="${prefix}_hip_link">
+      <visual>
+        <geometry>
+          <cylinder radius="0.03" length="0.08"/>
+        </geometry>
+        <origin xyz="0 ${y_sign * 0.04} 0" rpy="${pi/2} 0 0"/>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="0.03" length="0.08"/>
+        </geometry>
+        <origin xyz="0 ${y_sign * 0.04} 0" rpy="${pi/2} 0 0"/>
+      </collision>
+      <xacro:cylinder_inertia mass="0.5" r="0.03" l="0.08"/>
+    </link>
+
+    <gazebo reference="${prefix}_hip_link">
+      <material>
+        <ambient>0.05 0.05 0.05 1.0</ambient>
+        <diffuse>0.05 0.05 0.05 1.0</diffuse>
+        <specular>0.1 0.1 0.1 1.0</specular>
+      </material>
+    </gazebo>
+
+    <!-- Thigh Joint -->
+    <joint name="${prefix}_thigh_joint" type="revolute">
+      <parent link="${prefix}_hip_link"/>
+      <child link="${prefix}_thigh_link"/>
+      <origin xyz="0 ${y_sign * 0.08} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-1.0" upper="2.5" effort="33.5" velocity="21.0"/>
+      <dynamics damping="0.5" friction="0.1"/>
+    </joint>
+
+    <link name="${prefix}_thigh_link">
+      <visual>
+        <geometry>
+          <cylinder radius="0.02" length="0.2"/>
+        </geometry>
+        <origin xyz="0 0 -0.1" rpy="0 0 0"/>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="0.02" length="0.2"/>
+        </geometry>
+        <origin xyz="0 0 -0.1" rpy="0 0 0"/>
+      </collision>
+      <xacro:cylinder_inertia mass="1.0" r="0.02" l="0.2"/>
+    </link>
+
+    <gazebo reference="${prefix}_thigh_link">
+      <material>
+        <ambient>0.05 0.05 0.05 1.0</ambient>
+        <diffuse>0.05 0.05 0.05 1.0</diffuse>
+        <specular>0.1 0.1 0.1 1.0</specular>
+      </material>
+    </gazebo>
+
+    <!-- Calf Joint -->
+    <joint name="${prefix}_calf_joint" type="revolute">
+      <parent link="${prefix}_thigh_link"/>
+      <child link="${prefix}_calf_link"/>
+      <origin xyz="0 0 -0.2" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-2.7" upper="-0.9" effort="33.5" velocity="21.0"/>
+      <dynamics damping="0.5" friction="0.1"/>
+    </joint>
+
+    <link name="${prefix}_calf_link">
+      <visual>
+        <geometry>
+          <cylinder radius="0.015" length="0.2"/>
+        </geometry>
+        <origin xyz="0 0 -0.1" rpy="0 0 0"/>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="0.015" length="0.2"/>
+        </geometry>
+        <origin xyz="0 0 -0.1" rpy="0 0 0"/>
+      </collision>
+      <xacro:cylinder_inertia mass="0.3" r="0.015" l="0.2"/>
+    </link>
+
+    <gazebo reference="${prefix}_calf_link">
+      <material>
+        <ambient>0.05 0.05 0.05 1.0</ambient>
+        <diffuse>0.05 0.05 0.05 1.0</diffuse>
+        <specular>0.1 0.1 0.1 1.0</specular>
+      </material>
+    </gazebo>
+
+    <!-- Foot (contact sphere) -->
+    <joint name="${prefix}_foot_joint" type="fixed">
+      <parent link="${prefix}_calf_link"/>
+      <child link="${prefix}_foot_link"/>
+      <origin xyz="0 0 -0.2" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}_foot_link">
+      <visual>
+        <geometry>
+          <sphere radius="0.02"/>
+        </geometry>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <material name="dark_gray"/>
+      </visual>
+      <collision>
+        <geometry>
+          <sphere radius="0.02"/>
+        </geometry>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </collision>
+      <xacro:sphere_inertia mass="0.05" r="0.02"/>
+    </link>
+
+    <gazebo reference="${prefix}_foot_link">
+      <material>
+        <ambient>0.3 0.3 0.3 1.0</ambient>
+        <diffuse>0.3 0.3 0.3 1.0</diffuse>
+        <specular>0.2 0.2 0.2 1.0</specular>
+      </material>
+      <collision>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e6</kp>
+              <kd>100</kd>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+    </gazebo>
+
+    <!-- Transmission for ros2_control -->
+    <transmission name="${prefix}_hip_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="${prefix}_hip_joint">
+        <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="${prefix}_hip_actuator">
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+    <transmission name="${prefix}_thigh_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="${prefix}_thigh_joint">
+        <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="${prefix}_thigh_actuator">
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+    <transmission name="${prefix}_calf_transmission">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="${prefix}_calf_joint">
+        <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="${prefix}_calf_actuator">
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+  </xacro:macro>
+
+  <!-- ================================================================== -->
+  <!-- Instantiate All Four Legs                                           -->
+  <!-- ================================================================== -->
+  <xacro:go2_leg prefix="front_left"  x_offset="0.2"  y_offset="0.1"  y_sign="1"/>
+  <xacro:go2_leg prefix="front_right" x_offset="0.2"  y_offset="-0.1" y_sign="-1"/>
+  <xacro:go2_leg prefix="rear_left"   x_offset="-0.2" y_offset="0.1"  y_sign="1"/>
+  <xacro:go2_leg prefix="rear_right"  x_offset="-0.2" y_offset="-0.1" y_sign="-1"/>
+
+  <!-- ================================================================== -->
+  <!-- LiDAR Sensor                                                        -->
+  <!-- ================================================================== -->
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.03"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="light_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.04" length="0.03"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </collision>
+    <xacro:cylinder_inertia mass="0.15" r="0.04" l="0.03"/>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.0 0.0 0.1" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="lidar_link">
+    <material>
+      <ambient>0.7 0.7 0.7 1.0</ambient>
+      <diffuse>0.7 0.7 0.7 1.0</diffuse>
+      <specular>0.9 0.9 0.9 1.0</specular>
+    </material>
+    <sensor name="gpu_lidar" type="gpu_lidar">
+      <always_on>true</always_on>
+      <update_rate>10</update_rate>
+      <topic>/scan</topic>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265359</min_angle>
+            <max_angle>3.14159265359</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>30.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </lidar>
+      <visualize>true</visualize>
+    </sensor>
+  </gazebo>
+
+  <!-- ================================================================== -->
+  <!-- RGB-D Camera Sensor                                                 -->
+  <!-- ================================================================== -->
+  <link name="camera_link">
+    <visual>
+      <geometry>
+        <box size="0.03 0.08 0.03"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="dark_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.03 0.08 0.03"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </collision>
+    <xacro:box_inertia mass="0.1" x="0.03" y="0.08" z="0.03"/>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.3 0.0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_optical_frame">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <gazebo reference="camera_link">
+    <material>
+      <ambient>0.2 0.2 0.2 1.0</ambient>
+      <diffuse>0.2 0.2 0.2 1.0</diffuse>
+      <specular>0.3 0.3 0.3 1.0</specular>
+    </material>
+    <sensor name="rgbd_camera" type="rgbd_camera">
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <topic>/camera</topic>
+      <camera>
+        <horizontal_fov>1.0472</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>15.0</far>
+        </clip>
+        <depth_camera>
+          <clip>
+            <near>0.1</near>
+            <far>10.0</far>
+          </clip>
+        </depth_camera>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+      <visualize>true</visualize>
+    </sensor>
+  </gazebo>
+
+  <!-- ================================================================== -->
+  <!-- IMU Sensor                                                          -->
+  <!-- ================================================================== -->
+  <link name="imu_link">
+    <visual>
+      <geometry>
+        <box size="0.02 0.02 0.01"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="dark_gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.02 0.02 0.01"/>
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </collision>
+    <xacro:box_inertia mass="0.02" x="0.02" y="0.02" z="0.01"/>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>200</update_rate>
+      <topic>/imu</topic>
+      <imu>
+        <angular_velocity>
+          <x>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.017</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.017</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.017</stddev>
+            </noise>
+          </z>
+        </linear_acceleration>
+      </imu>
+      <visualize>false</visualize>
+    </sensor>
+  </gazebo>
+
+  <!-- ================================================================== -->
+  <!-- Gazebo Plugins                                                      -->
+  <!-- ================================================================== -->
+
+  <!-- Joint State Publisher -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+      <joint_name>front_left_hip_joint</joint_name>
+      <joint_name>front_left_thigh_joint</joint_name>
+      <joint_name>front_left_calf_joint</joint_name>
+      <joint_name>front_right_hip_joint</joint_name>
+      <joint_name>front_right_thigh_joint</joint_name>
+      <joint_name>front_right_calf_joint</joint_name>
+      <joint_name>rear_left_hip_joint</joint_name>
+      <joint_name>rear_left_thigh_joint</joint_name>
+      <joint_name>rear_left_calf_joint</joint_name>
+      <joint_name>rear_right_hip_joint</joint_name>
+      <joint_name>rear_right_thigh_joint</joint_name>
+      <joint_name>rear_right_calf_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- Planar Move Plugin (simplified locomotion) -->
+  <gazebo>
+    <plugin filename="gz-sim-triggered-publisher-system"
+            name="gz::sim::systems::TriggeredPublisher">
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="libgz-sim-diff-drive-system.so"
+            name="gz::sim::systems::DiffDrive">
+      <!-- Use diff-drive as a planar mover approximation for nav testing.
+           Since this is a quadruped, we treat it as a two-wheel abstraction
+           for simplified cmd_vel-based navigation. -->
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <!-- Virtual wheel parameters matching robot footprint -->
+      <left_joint>front_left_thigh_joint</left_joint>
+      <right_joint>front_right_thigh_joint</right_joint>
+      <wheel_separation>0.2</wheel_separation>
+      <wheel_radius>0.05</wheel_radius>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <max_angular_acceleration>2.0</max_angular_acceleration>
+    </plugin>
+  </gazebo>
+
+  <!-- Sensors System (required for all gz sensors) -->
+  <gazebo>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+  </gazebo>
+
+  <!-- IMU System -->
+  <gazebo>
+    <plugin filename="gz-sim-imu-system"
+            name="gz::sim::systems::Imu">
+    </plugin>
+  </gazebo>
+
+  <!-- Contact System for foot contacts -->
+  <gazebo>
+    <plugin filename="gz-sim-contact-system"
+            name="gz::sim::systems::Contact">
+    </plugin>
+  </gazebo>
+
+  <!-- ros2_control hardware interface -->
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <!-- Front Left Leg -->
+    <joint name="front_left_hip_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="front_left_thigh_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="front_left_calf_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <!-- Front Right Leg -->
+    <joint name="front_right_hip_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="front_right_thigh_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="front_right_calf_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <!-- Rear Left Leg -->
+    <joint name="rear_left_hip_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rear_left_thigh_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rear_left_calf_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <!-- Rear Right Leg -->
+    <joint name="rear_right_hip_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rear_right_thigh_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rear_right_calf_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+
+  <!-- gz_ros2_control plugin -->
+  <gazebo>
+    <plugin filename="gz_ros2_control-system"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find novamind)/config/ros2_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>
